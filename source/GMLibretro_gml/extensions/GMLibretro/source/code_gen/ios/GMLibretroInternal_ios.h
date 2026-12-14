@@ -1,0 +1,80 @@
+// ##### extgen :: Auto-generated file do not edit!! #####
+
+#import <Foundation/Foundation.h>
+
+@interface GMLibretroInternal : NSObject
+- (char*)__EXT_NATIVE__libretro_get_version;
+- (double)__EXT_NATIVE__libretro_last_error_code;
+- (char*)__EXT_NATIVE__libretro_last_error;
+- (double)__EXT_NATIVE__libretro_is_valid:(double)core;
+- (double)__EXT_NATIVE__libretro_destroy_all;
+- (double)__EXT_NATIVE__libretro_set_event_callback:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+- (double)__EXT_NATIVE__libretro_clear_event_callback;
+- (double)__EXT_NATIVE__libretro_set_log_level:(double)level;
+- (double)__EXT_NATIVE__libretro_set_save_area:(char*)path;
+- (double)__EXT_NATIVE__libretro_set_directory:(double)directory arg1:(char*)path;
+- (char*)__EXT_NATIVE__libretro_get_directory:(double)directory;
+- (double)__EXT_NATIVE__libretro_set_user:(char*)language arg1:(char*)username;
+- (double)__EXT_NATIVE__libretro_core_probe:(char*)path arg1:(char*)__ret_buffer arg2:(double)__ret_buffer_length;
+- (double)__EXT_NATIVE__libretro_core_load:(char*)path;
+- (double)__EXT_NATIVE__libretro_core_unload:(double)core;
+- (double)__EXT_NATIVE__libretro_core_get_info:(double)core arg1:(char*)__ret_buffer arg2:(double)__ret_buffer_length;
+- (double)__EXT_NATIVE__libretro_core_reset:(double)core;
+- (double)__EXT_NATIVE__libretro_content_load:(double)core arg1:(char*)path;
+- (double)__EXT_NATIVE__libretro_content_load_buffer:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+- (double)__EXT_NATIVE__libretro_content_load_none:(double)core;
+- (double)__EXT_NATIVE__libretro_content_unload:(double)core;
+- (double)__EXT_NATIVE__libretro_content_is_loaded:(double)core;
+- (double)__EXT_NATIVE__libretro_update:(double)core arg1:(double)seconds;
+- (double)__EXT_NATIVE__libretro_run:(double)core arg1:(double)frames;
+- (double)__EXT_NATIVE__libretro_set_speed:(double)core arg1:(double)speed;
+- (double)__EXT_NATIVE__libretro_get_speed:(double)core;
+- (double)__EXT_NATIVE__libretro_video_get_info:(double)core arg1:(char*)__ret_buffer arg2:(double)__ret_buffer_length;
+- (double)__EXT_NATIVE__libretro_video_get_frame:(double)core;
+- (double)__EXT_NATIVE__libretro_video_get_width:(double)core;
+- (double)__EXT_NATIVE__libretro_video_get_height:(double)core;
+- (double)__EXT_NATIVE__libretro_video_read:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+- (double)__EXT_NATIVE__libretro_video_hash:(double)core;
+- (double)__EXT_NATIVE__libretro_audio_set_mode:(double)core arg1:(double)mode;
+- (double)__EXT_NATIVE__libretro_audio_set_volume:(double)core arg1:(double)volume arg2:(double)pan;
+- (double)__EXT_NATIVE__libretro_audio_set_latency:(double)core arg1:(double)milliseconds;
+- (double)__EXT_NATIVE__libretro_audio_get_info:(double)core arg1:(char*)__ret_buffer arg2:(double)__ret_buffer_length;
+- (double)__EXT_NATIVE__libretro_audio_read:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+- (double)__EXT_NATIVE__libretro_audio_suspend:(double)suspended;
+- (double)__EXT_NATIVE__libretro_audio_set_master_volume:(double)volume;
+- (double)__EXT_NATIVE__libretro_input_set_device:(double)core arg1:(double)port arg2:(double)device;
+- (double)__EXT_NATIVE__libretro_input_get_devices:(double)core arg1:(double)port arg2:(char*)__ret_buffer arg3:(double)__ret_buffer_length;
+- (double)__EXT_NATIVE__libretro_input_get_descriptions:(double)core arg1:(char*)__ret_buffer arg2:(double)__ret_buffer_length;
+- (double)__EXT_NATIVE__libretro_input_set_joypad:(double)core arg1:(double)port arg2:(double)buttons;
+- (double)__EXT_NATIVE__libretro_input_set_button:(double)core arg1:(double)port arg2:(double)button arg3:(double)value;
+- (double)__EXT_NATIVE__libretro_input_set_analog:(double)core arg1:(double)port arg2:(double)stick arg3:(double)x arg4:(double)y;
+- (double)__EXT_NATIVE__libretro_input_set_mouse:(double)core arg1:(double)port arg2:(double)dx arg3:(double)dy arg4:(double)buttons;
+- (double)__EXT_NATIVE__libretro_input_set_pointer:(double)core arg1:(double)port arg2:(double)index arg3:(double)x arg4:(double)y arg5:(double)pressed;
+- (double)__EXT_NATIVE__libretro_input_set_lightgun:(double)core arg1:(double)port arg2:(double)x arg3:(double)y arg4:(double)buttons;
+- (double)__EXT_NATIVE__libretro_input_set_key:(double)core arg1:(double)key arg2:(double)pressed arg3:(double)character arg4:(double)modifiers;
+- (double)__EXT_NATIVE__libretro_input_clear:(double)core;
+- (double)__EXT_NATIVE__libretro_input_get_rumble:(double)core arg1:(double)port arg2:(double)motor;
+- (double)__EXT_NATIVE__libretro_option_count:(double)core;
+- (double)__EXT_NATIVE__libretro_option_get:(double)core arg1:(double)index arg2:(char*)__ret_buffer arg3:(double)__ret_buffer_length;
+- (char*)__EXT_NATIVE__libretro_option_get_value:(double)core arg1:(char*)key;
+- (double)__EXT_NATIVE__libretro_option_set_value:(double)core arg1:(char*)key arg2:(char*)value;
+- (double)__EXT_NATIVE__libretro_option_reset:(double)core;
+- (double)__EXT_NATIVE__libretro_state_size:(double)core;
+- (double)__EXT_NATIVE__libretro_state_save:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+- (double)__EXT_NATIVE__libretro_state_load:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+- (double)__EXT_NATIVE__libretro_memory_size:(double)core arg1:(double)memory;
+- (double)__EXT_NATIVE__libretro_memory_read:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+- (double)__EXT_NATIVE__libretro_memory_write:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+- (double)__EXT_NATIVE__libretro_memory_peek:(double)core arg1:(double)memory arg2:(double)address;
+- (double)__EXT_NATIVE__libretro_memory_poke:(double)core arg1:(double)memory arg2:(double)address arg3:(double)value;
+- (double)__EXT_NATIVE__libretro_cheat_set:(double)core arg1:(double)index arg2:(double)enabled arg3:(char*)code;
+- (double)__EXT_NATIVE__libretro_cheat_reset:(double)core;
+- (double)__EXT_NATIVE__libretro_disc_count:(double)core;
+- (double)__EXT_NATIVE__libretro_disc_get_index:(double)core;
+- (double)__EXT_NATIVE__libretro_disc_set_index:(double)core arg1:(double)index;
+- (char*)__EXT_NATIVE__libretro_disc_get_label:(double)core arg1:(double)index;
+- (double)__EXT_NATIVE__libretro_disc_add:(double)core arg1:(char*)path;
+- (double)__EXT_NATIVE__GMLibretro_invocation_handler:(char*)__ret_buffer arg1:(double)__ret_buffer_length;
+- (double)__EXT_NATIVE__GMLibretro_queue_buffer:(char*)__arg_buffer arg1:(double)__arg_buffer_length;
+@end
+

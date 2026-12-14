@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMLibretro_Tools",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMLibretro_Tools",
+  "parent":{"name":"GMLibretro","path":"folders/GMLibretro.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

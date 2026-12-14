@@ -1,0 +1,19 @@
+# The demo's cores
+
+| Folder | What | Licence |
+|---|---|---|
+| `testcore/` | GMLibretro's test core: no emulator, everything it makes follows a formula | MIT |
+| `sameboy/` | builds [SameBoy](https://github.com/libretro/SameBoy) (Game Boy, Game Boy Color) without its makefile | SameBoy: Expat (MIT) |
+
+```bash
+bash cores/sameboy/get_sources.sh          # downloads SameBoy at the tested commit (not kept in this repository)
+```
+
+Then `tools/windows/build.ps1`, `tools/mac/build_cores.sh` or `tools/windows/build_android.ps1`. The libraries go to
+`source/GMLibretro_gml/datafiles/cores/`, and Android's to the extension `GMLibretroDemoCores`.
+
+## A core of your own
+
+A small game written in C, C++, Rust... can be a core: `testcore.cpp` shows all of the interface in one file. A new core
+needs a `CMakeLists.txt` like `testcore`'s; `core_library.cmake` gives the library its name for each platform, strips it
+and copies it.

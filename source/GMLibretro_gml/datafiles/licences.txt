@@ -1,0 +1,17 @@
+GMLibretro demo: programs and games inside this build
+
+SameBoy (the Game Boy core, cores/sameboy_libretro)
+  Copyright (c) 2015-2021 Lior Halphon. Expat (MIT) License. https://github.com/LIJI32/SameBoy
+  Its start-up programs are SameBoy's own, not Nintendo's.
+
+Tobu Tobu Girl (games/tobu.gb)
+  By Tangram Games (Simon Larsen and others). Code: MIT License. Images, text, sound and music: Creative Commons
+  Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/). Unchanged.
+  https://tangramgames.dk/tobutobugirl
+
+Libbet and the Magic Floor 0.08 (games/libbet.gb)
+  Copyright 2002, 2012 Martin Korth, 2018, 2024 Damian Yerrick. zlib License.
+  https://github.com/pinobatch/libbet
+
+miniaudio (sound output): David Reid, public domain or MIT No Attribution
+libretro.h: the RetroArch team, MIT License

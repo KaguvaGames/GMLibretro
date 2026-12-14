@@ -1,0 +1,676 @@
+[gml_api]
+module GMLibretro;
+
+// GMLibretro: a libretro frontend inside a GameMaker game. It loads libretro cores (emulators and small game engines
+// built as shared libraries), runs them frame by frame, and gives their picture, sound, input, save states, save RAM,
+// options, cheats and discs to GML. Typical use: an arcade cabinet or a console standing in the game's world.
+//
+// The flow: libretro_core_load -> libretro_content_load (a game) -> every step: send input, libretro_update, copy the
+// frame to a surface (libretro_video_update_surface in GMLibretro_Tools) -> libretro_core_unload.
+//
+// Handles: a loaded core is an integer > 0; a failure is a negative LibretroError. Functions that change something
+// return a LibretroError (Ok = 0), functions that write return a count >= 0 or a LibretroError. Functions that return a
+// struct put the error in its .error field. libretro_last_error_code() / libretro_last_error() describe the last
+// call that could fail.
+// Several cores run at once, also the same core twice (each with its own memory): up to 16.
+// Everything runs on the game's thread; only the sound device has its own.
+// File names are looked up as GameMaker does (the save area first, then the included files); full paths also work.
+//
+// GMLibretro contains no emulator, game or BIOS. Every core has its own licence: read docs/CORES_AND_LICENCES.md.
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+enum LibretroError : int32
+{
+    Ok = 0,
+    InvalidHandle = -1,      // not a loaded core
+    InvalidArgument = -2,    // a value out of range (libretro_last_error() says which)
+    FileNotFound = -3,
+    LoadFailed = -4,         // the system could not load the core's library (wrong platform or CPU, missing files...)
+    NotACore = -5,           // the library does not have the libretro functions, or another libretro API version
+    TooManyCores = -6,       // 16 cores are loaded already
+    NoContent = -7,          // no game is running in this core
+    ContentRefused = -8,     // the core refused the game (wrong file, missing BIOS, hardware rendering...)
+    NeedsContent = -9,       // this core can't start without a game
+    BufferTooSmall = -10,
+    NotSupported = -11,      // the core or this platform can't do it
+    NotFound = -12,          // no option / disc with that key or index
+    StateFailed = -13,       // the core could not save or load the state
+    FileFailed = -14,        // a file or folder could not be written
+    CoreException = -15      // the core threw a C++ exception: unload it
+}
+
+// What a LibretroEvent is (libretro_set_event_callback)
+[global, bind = typed_gml]
+enum LibretroEventType : int32
+{
+    Log = 0,                 // text = a log line of the core, level = LibretroLogLevel
+    Message = 1,             // text = something to show to the player, value = milliseconds to show it
+    Shutdown = 2,            // the core asks to be closed (the player chose "quit" inside it): unload it
+    VideoChanged = 3,        // size, shape, rotation or speed changed: see libretro_video_get_info
+    OptionsChanged = 4,      // the core's list of options changed, or their visibility
+    HardwareRefused = 5      // the core asked for a GPU context, which GMLibretro does not give (text = which one)
+}
+
+[global, bind = typed_gml]
+enum LibretroLogLevel : int32
+{
+    Debug = 0,
+    Info = 1,
+    Warning = 2,
+    Error = 3
+}
+
+// libretro_set_directory
+[global, bind = typed_gml]
+enum LibretroDirectory : int32
+{
+    System = 0,     // BIOS / firmware files that some cores read (only ship files you have the rights to)
+    Save = 1,       // where cores that write their own save files put them
+    Assets = 2,     // extra data files of a core
+    Temp = 3        // copies of libraries (the same core loaded twice) and of games for cores that only read files
+}
+
+// Byte order of the pixels that libretro_video_read writes
+[global, bind = typed_gml]
+enum LibretroPixelOrder : int32
+{
+    Rgba = 0,       // what buffer_set_surface takes
+    Bgra = 1
+}
+
+// The pixel format the core draws in (LibretroVideoInfo.pixel_format). You always get 8 bits per channel
+[global, bind = typed_gml]
+enum LibretroPixelFormat : int32
+{
+    Xrgb1555 = 0,
+    Xrgb8888 = 1,
+    Rgb565 = 2
+}
+
+// libretro_audio_set_mode
+[global, bind = typed_gml]
+enum LibretroAudioMode : int32
+{
+    Off = 0,        // thrown away
+    Speaker = 1,    // GMLibretro plays it on the system's default output (the default)
+    Buffer = 2      // kept for libretro_audio_read: play it with GameMaker's audio (emitters, effects, buses)
+}
+
+// Buttons of the joypad. The same numbers are the bits of libretro_input_set_joypad: 1 << LibretroJoypad.A
+[global, bind = typed_gml]
+enum LibretroJoypad : int32
+{
+    B = 0,          // the lower face button (A of an Xbox pad)
+    Y = 1,          // left face button
+    Select = 2,
+    Start = 3,
+    Up = 4,
+    Down = 5,
+    Left = 6,
+    Right = 7,
+    A = 8,          // right face button
+    X = 9,          // upper face button
+    L = 10,
+    R = 11,
+    L2 = 12,
+    R2 = 13,
+    L3 = 14,
+    R3 = 15
+}
+
+[global, bind = typed_gml]
+enum LibretroStick : int32
+{
+    Left = 0,
+    Right = 1
+}
+
+// What is plugged into a port (libretro_input_set_device). Cores add their own numbers: libretro_input_get_devices
+[global, bind = typed_gml]
+enum LibretroDevice : int32
+{
+    None = 0,
+    Joypad = 1,
+    Mouse = 2,
+    Keyboard = 3,
+    Lightgun = 4,
+    Analog = 5,
+    Pointer = 6
+}
+
+// Bits of libretro_input_set_mouse's buttons
+[global, bind = typed_gml]
+enum LibretroMouseButton : int32
+{
+    Left = 1,
+    Right = 2,
+    Middle = 4,
+    Button4 = 8,
+    Button5 = 16,
+    WheelUp = 32,       // set it for one step per notch
+    WheelDown = 64,
+    WheelLeft = 128,
+    WheelRight = 256
+}
+
+// Bits of libretro_input_set_lightgun's buttons
+[global, bind = typed_gml]
+enum LibretroLightgunButton : int32
+{
+    Trigger = 1,
+    Reload = 2,         // a shot outside the screen
+    AuxA = 4,
+    AuxB = 8,
+    AuxC = 16,
+    Start = 32,
+    Select = 64,
+    Up = 128,
+    Down = 256,
+    Left = 512,
+    Right = 1024
+}
+
+// Bits of libretro_input_set_key's modifiers
+[global, bind = typed_gml]
+enum LibretroKeyMod : int32
+{
+    None = 0,
+    Shift = 1,
+    Ctrl = 2,
+    Alt = 4,
+    Meta = 8,
+    NumLock = 16,
+    CapsLock = 32,
+    ScrollLock = 64
+}
+
+// libretro_input_get_rumble
+[global, bind = typed_gml]
+enum LibretroRumble : int32
+{
+    Strong = 0,
+    Weak = 1
+}
+
+// Memory of the emulated machine (libretro_memory_*)
+[global, bind = typed_gml]
+enum LibretroMemory : int32
+{
+    SaveRam = 0,    // the cartridge's battery save: what the player expects to keep
+    Rtc = 1,        // the cartridge's clock
+    SystemRam = 2,  // the machine's main memory: scores, lives...
+    VideoRam = 3
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Structs
+// ---------------------------------------------------------------------------------------------------------------------
+
+// libretro_core_probe / libretro_core_get_info
+[global]
+class `[[LibretroCoreInfo]]` prototype Object
+{
+    [field] property error : int32 { get; set; }
+    // Name and version the core gives itself
+    [field] property name : string { get; set; }
+    [field] property version : string { get; set; }
+    // File extensions of its games, lower-case, without the dot
+    [field, type_hint = `string[]`]
+    property extensions : gmval { get; set; }
+    // true: the core only reads games from real files (libretro_content_load_buffer then writes a copy for it)
+    [field] property needs_file : bool { get; set; }
+    // true: the core opens archives (zip...) itself: don't unpack them
+    [field] property reads_archives : bool { get; set; }
+    // true: the core can start without a game (known only after libretro_core_load)
+    [field] property runs_without_content : bool { get; set; }
+    // How much the core asks of the machine, 0 (unknown) to 15: a hint from the core
+    [field] property performance_level : int32 { get; set; }
+    // Full path of the library
+    [field] property path : string { get; set; }
+}
+
+// libretro_video_get_info
+[global]
+class `[[LibretroVideoInfo]]` prototype Object
+{
+    [field] property error : int32 { get; set; }
+    // Size of the current picture in pixels, and the largest it can become (0 before the first picture / game)
+    [field] property width : int32 { get; set; }
+    [field] property height : int32 { get; set; }
+    [field] property max_width : int32 { get; set; }
+    [field] property max_height : int32 { get; set; }
+    // Shape to show it in: width / height on screen (pixels are often not square), before the rotation
+    [field] property aspect : real { get; set; }
+    // Turn the picture this much counter-clockwise when you draw it: 0, 90, 180 or 270 (vertical arcade screens)
+    [field] property rotation : int32 { get; set; }
+    // Frames per second of the emulated machine
+    [field] property fps : real { get; set; }
+    // LibretroPixelFormat
+    [field] property pixel_format : int32 { get; set; }
+    // Goes up by one with each new picture (see libretro_video_get_frame)
+    [field] property frame : real { get; set; }
+    // Frames run since the game was loaded, also those that did not change the picture
+    [field] property frames_run : real { get; set; }
+}
+
+// libretro_audio_get_info
+[global]
+class `[[LibretroAudioInfo]]` prototype Object
+{
+    [field] property error : int32 { get; set; }
+    // LibretroAudioMode
+    [field] property mode : int32 { get; set; }
+    // Samples per second of the core, and of the sound device (0 when it isn't open)
+    [field] property sample_rate : real { get; set; }
+    [field] property device_rate : int32 { get; set; }
+    // Sound waiting to be played (or read), in stereo samples and in milliseconds
+    [field] property buffered : int32 { get; set; }
+    [field] property buffered_ms : real { get; set; }
+    // Stereo samples the core has made since the game was loaded, and those that were played (or read)
+    [field] property produced : real { get; set; }
+    [field] property consumed : real { get; set; }
+    // Stereo samples thrown away because the buffer was full, and times it ran empty while playing
+    [field] property dropped : real { get; set; }
+    [field] property underruns : int32 { get; set; }
+    // Loudest sample of the last libretro_update / libretro_run, 0 to 1
+    [field] property peak : real { get; set; }
+}
+
+// libretro_option_get
+[global]
+class `[[LibretroOption]]` prototype Object
+{
+    [field] property error : int32 { get; set; }
+    [field] property key : string { get; set; }
+    // Name and explanation to show to a player
+    [field] property name : string { get; set; }
+    [field] property description : string { get; set; }
+    // Name of the group it belongs to: "" = none
+    [field] property category : string { get; set; }
+    [field] property value : string { get; set; }
+    [field] property default_value : string { get; set; }
+    // Values it accepts, and how to show each one
+    [field, type_hint = `string[]`]
+    property values : gmval { get; set; }
+    [field, type_hint = `string[]`]
+    property labels : gmval { get; set; }
+    // false: it has no effect now, hide it
+    [field] property visible : bool { get; set; }
+}
+
+// libretro_input_get_devices
+[global]
+class `[[LibretroInputDevice]]` prototype Object
+{
+    // The number for libretro_input_set_device
+    [field] property device : int32 { get; set; }
+    [field] property name : string { get; set; }
+}
+
+// libretro_input_get_descriptions: what a button does in this game
+[global]
+class `[[LibretroInputDescription]]` prototype Object
+{
+    [field] property port : int32 { get; set; }
+    // LibretroDevice
+    [field] property device : int32 { get; set; }
+    // Analog: LibretroStick; Pointer: the finger
+    [field] property index : int32 { get; set; }
+    // Joypad: LibretroJoypad; Analog: 0 = x, 1 = y
+    [field] property button : int32 { get; set; }
+    [field] property text : string { get; set; }
+}
+
+// The argument of the function given to libretro_set_event_callback
+[global]
+class `[[LibretroEvent]]` prototype Object
+{
+    // LibretroEventType
+    [field] property type : int32 { get; set; }
+    // The core's handle
+    [field] property core : int32 { get; set; }
+    // LibretroLogLevel (Log and Message)
+    [field] property level : int32 { get; set; }
+    [field] property value : real { get; set; }
+    [field] property text : string { get; set; }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// General
+// ---------------------------------------------------------------------------------------------------------------------
+
+// "GMLibretro 1.0.0 (libretro API 1)"
+[global, bind = typed_gml]
+function libretro_get_version() : string;
+
+// LibretroError of the last call that could fail (0 = it worked)
+[global, bind = typed_gml]
+function libretro_last_error_code() : int32;
+
+// What went wrong in the last call, in English ("" = it worked)
+[global, bind = typed_gml]
+function libretro_last_error() : string;
+
+// true when the handle is a loaded core
+[global, bind = typed_gml]
+function libretro_is_valid(core : int32) : bool;
+
+// Unloads every core and closes the sound device. Runs by itself at the end of the game
+[global, bind = typed_gml]
+function libretro_destroy_all() : unit;
+
+// Receives a LibretroEvent for everything the cores say: log lines, messages, changes. One function for every core;
+// it runs on the next step. Set it before libretro_core_load to see what a core logs while it loads
+[global, bind = typed_gml]
+function libretro_set_event_callback(callback : func) : int32;
+
+[global, bind = typed_gml]
+function libretro_clear_event_callback() : int32;
+
+// Log events below this LibretroLogLevel are not sent. Default Warning
+[global, bind = typed_gml]
+function libretro_set_log_level(level : int32) : int32;
+
+// Tells GMLibretro where the game's save area is: pass game_save_id, before anything else. Android's runner does not tell
+// extensions, so without it names in the save area are not found there. The script GMLibretro_Tools calls it when the
+// game starts; only call it yourself if you don't use that script. Where the runner tells, this changes nothing
+[global, bind = typed_gml]
+function libretro_set_save_area(path : string) : int32;
+
+// Changes a LibretroDirectory (a full path, or a name in the save area; it is created). Set it before loading cores.
+// Default: libretro/system, /saves, /assets and /temp in the save area
+[global, bind = typed_gml]
+function libretro_set_directory(directory : int32, path : string) : int32;
+
+// Full path of a LibretroDirectory
+[global, bind = typed_gml]
+function libretro_get_directory(directory : int32) : string;
+
+// Language and player name for cores that ask: a code ("en", "es", "ja", "pt-br"...; unknown = English)
+[global, bind = typed_gml]
+function libretro_set_user(language : string, username : string) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Cores
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Looks at a core's library without keeping it: LibretroCoreInfo (see .error)
+[global, bind = typed_gml, type_hint = `LibretroCoreInfo`]
+function libretro_core_probe(path : string) : gmval;
+
+// Loads a core from its library. Returns its handle (> 0) or a LibretroError.
+// path: an included file ("cores/sameboy_libretro.dll"), a full path, or on Android and iOS the bare name of a library
+// packed with the app ("libsameboy_libretro_android.so", "sameboy_libretro"). libretro_core_file_name in
+// GMLibretro_Tools makes the right name for the platform. Loading a library runs its code: only load cores you trust
+[global, bind = typed_gml]
+function libretro_core_load(path : string) : int32;
+
+// Stops the game and unloads the core. Save the battery RAM first (libretro_save_ram_save in GMLibretro_Tools)
+[global, bind = typed_gml]
+function libretro_core_unload(core : int32) : int32;
+
+[global, bind = typed_gml, type_hint = `LibretroCoreInfo`]
+function libretro_core_get_info(core : int32) : gmval;
+
+// The reset button of the machine
+[global, bind = typed_gml]
+function libretro_core_reset(core : int32) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Content (games)
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Starts a game from a file (it replaces the game that was running). On Android included files are inside the APK, not
+// real files: libretro_content_load_any in GMLibretro_Tools loads them through a buffer
+[global, bind = typed_gml]
+function libretro_content_load(core : int32, path : string) : int32;
+
+// Starts a game from a buffer. name: its file name, such as "game.gb" (cores look at the extension). The bytes are
+// copied: the buffer can be deleted at once
+[global, bind = typed_gml]
+function libretro_content_load_buffer(core : int32, [type_hint = buffer] buffer : gmval, offset : int32, size : int32,
+    name : string) : int32;
+
+// Starts a core that needs no game (LibretroCoreInfo.runs_without_content)
+[global, bind = typed_gml]
+function libretro_content_load_none(core : int32) : int32;
+
+// Stops the game; the core stays loaded and can start another
+[global, bind = typed_gml]
+function libretro_content_unload(core : int32) : int32;
+
+[global, bind = typed_gml]
+function libretro_content_is_loaded(core : int32) : bool;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Running
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Runs the machine for this much real time: call it every step with delta_time / 1000000. It runs as many frames as
+// the machine would have (also at 30, 120 or 144 game steps per second), at most 6 after a hitch at normal speed.
+// Returns how many frames it ran (0 is normal) or a LibretroError
+[global, bind = typed_gml]
+function libretro_update(core : int32, seconds : real) : int32;
+
+// Runs exactly this many frames now (1-600). Returns them, or a LibretroError
+[global, bind = typed_gml]
+function libretro_run(core : int32, frames : int32) : int32;
+
+// Speed of libretro_update: 1 = normal, 2 = twice as fast, 0.5 = slow motion, 0 = paused (0-16). The pitch of the
+// sound follows in Speaker mode
+[global, bind = typed_gml]
+function libretro_set_speed(core : int32, speed : real) : int32;
+
+[global, bind = typed_gml]
+function libretro_get_speed(core : int32) : real;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Video
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml, type_hint = `LibretroVideoInfo`]
+function libretro_video_get_info(core : int32) : gmval;
+
+// Number of the current picture: it only changes when the picture does, so nothing has to be copied while it's the same
+[global, bind = typed_gml]
+function libretro_video_get_frame(core : int32) : real;
+
+// Size of the current picture in pixels (0 before the first one), without making a struct
+[global, bind = typed_gml]
+function libretro_video_get_width(core : int32) : int32;
+
+[global, bind = typed_gml]
+function libretro_video_get_height(core : int32) : int32;
+
+// Writes the picture into a buffer at offset: width * height * 4 bytes, rows from the top, opaque, in a
+// LibretroPixelOrder. Returns the bytes written or a LibretroError.
+// libretro_video_update_surface in GMLibretro_Tools does this and fills a surface
+[global, bind = typed_gml]
+function libretro_video_read(core : int32, [type_hint = buffer] buffer : gmval, offset : int32, order : int32) : int32;
+
+// CRC-32 of the picture as RGBA bytes, to compare frames in tests (-1 without a picture)
+[global, bind = typed_gml]
+function libretro_video_hash(core : int32) : real;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Audio
+// ---------------------------------------------------------------------------------------------------------------------
+
+// LibretroAudioMode: Speaker (default), Buffer or Off
+[global, bind = typed_gml]
+function libretro_audio_set_mode(core : int32, mode : int32) : int32;
+
+// Volume 0-4 (1 = as the core makes it) and pan -1 (left) to 1 (right), in Speaker mode. Changes are smoothed
+[global, bind = typed_gml]
+function libretro_audio_set_volume(core : int32, volume : real, pan : real) : int32;
+
+// Milliseconds of sound kept ready in Speaker mode (16-500, default 64): more survives longer hitches, less answers
+// faster. After the sound ran empty GMLibretro keeps up to 150 ms more for a while
+[global, bind = typed_gml]
+function libretro_audio_set_latency(core : int32, milliseconds : real) : int32;
+
+[global, bind = typed_gml, type_hint = `LibretroAudioInfo`]
+function libretro_audio_get_info(core : int32) : gmval;
+
+// Buffer mode: takes up to max_samples samples out, as signed 16-bit. channels: 2 = stereo (4 bytes per sample), 1 =
+// mixed to mono (2 bytes; GameMaker only places mono sounds in the world). sample_rate: what they are converted to
+// (8000-192000), or 0 for the core's own LibretroAudioInfo.sample_rate. Returns how many samples it wrote or a
+// LibretroError
+[global, bind = typed_gml]
+function libretro_audio_read(core : int32, [type_hint = buffer] buffer : gmval, offset : int32, max_samples : int32,
+    channels : int32, sample_rate : int32) : int32;
+
+// Stops or restarts the sound device for every core (when the game loses the focus or the phone locks)
+[global, bind = typed_gml]
+function libretro_audio_suspend(suspended : bool) : int32;
+
+// Volume of every core together in Speaker mode, 0-4
+[global, bind = typed_gml]
+function libretro_audio_set_master_volume(volume : real) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Input. Ports are 0-7 (port 0 = player 1). What you set stays until you change it, so send it every step
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Plugs a LibretroDevice (or a number from libretro_input_get_devices) into a port
+[global, bind = typed_gml]
+function libretro_input_set_device(core : int32, port : int32, device : int32) : int32;
+
+// The controllers the core knows for a port: array of LibretroInputDevice ([] when it doesn't say)
+[global, bind = typed_gml, type_hint = `LibretroInputDevice[]`]
+function libretro_input_get_devices(core : int32, port : int32) : gmval;
+
+// What the buttons do in this game: array of LibretroInputDescription ([] when the core doesn't say)
+[global, bind = typed_gml, type_hint = `LibretroInputDescription[]`]
+function libretro_input_get_descriptions(core : int32) : gmval;
+
+// All 16 buttons at once: bits 1 << LibretroJoypad.*
+[global, bind = typed_gml]
+function libretro_input_set_joypad(core : int32, port : int32, buttons : int32) : int32;
+
+// One button, with how far it is pressed (0-1; digital games see 0.5 and more as pressed)
+[global, bind = typed_gml]
+function libretro_input_set_button(core : int32, port : int32, button : int32, value : real) : int32;
+
+// A stick (LibretroStick): -1 to 1, x right, y down
+[global, bind = typed_gml]
+function libretro_input_set_analog(core : int32, port : int32, stick : int32, x : real, y : real) : int32;
+
+// Mouse movement since the last call, in pixels (added up until the core runs), and the LibretroMouseButton bits held
+[global, bind = typed_gml]
+function libretro_input_set_mouse(core : int32, port : int32, dx : real, dy : real, buttons : int32) : int32;
+
+// A finger (index 0-7) on the picture: -1 to 1, x right, y down, (0, 0) = the middle
+[global, bind = typed_gml]
+function libretro_input_set_pointer(core : int32, port : int32, index : int32, x : real, y : real, pressed : bool) : int32;
+
+// A light gun aimed at the picture: -1 to 1 (outside: the shot misses the screen), and LibretroLightgunButton bits
+[global, bind = typed_gml]
+function libretro_input_set_lightgun(core : int32, port : int32, x : real, y : real, buttons : int32) : int32;
+
+// A key of the keyboard, for computer cores. key: libretro's number (RETROK: lower-case ASCII for letters, digits and
+// signs; libretro_key_from_vk in GMLibretro_Tools translates vk_ codes). character: the Unicode character it types or
+// 0; modifiers: LibretroKeyMod bits
+[global, bind = typed_gml]
+function libretro_input_set_key(core : int32, key : int32, pressed : bool, character : int32, modifiers : int32) : int32;
+
+// Lets go of everything on every port
+[global, bind = typed_gml]
+function libretro_input_clear(core : int32) : int32;
+
+// How strongly the game rumbles a port's motor (LibretroRumble) now, 0-1: give it to gamepad_set_vibration
+[global, bind = typed_gml]
+function libretro_input_get_rumble(core : int32, port : int32, motor : int32) : real;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Options of the core
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Known after libretro_core_load (some cores add more when a game starts)
+[global, bind = typed_gml]
+function libretro_option_count(core : int32) : int32;
+
+[global, bind = typed_gml, type_hint = `LibretroOption`]
+function libretro_option_get(core : int32, index : int32) : gmval;
+
+// Value of an option by its key ("" and NotFound when there is none)
+[global, bind = typed_gml]
+function libretro_option_get_value(core : int32, key : string) : string;
+
+// Changes an option to one of its values. Some only count when a game starts: set them before libretro_content_load
+[global, bind = typed_gml]
+function libretro_option_set_value(core : int32, key : string, value : string) : int32;
+
+// Every option back to its default
+[global, bind = typed_gml]
+function libretro_option_reset(core : int32) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Save states and memory
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Bytes a save state needs now (0: the core can't save states)
+[global, bind = typed_gml]
+function libretro_state_size(core : int32) : int32;
+
+// Writes the whole state of the machine into a buffer. Returns its bytes or a LibretroError. A state only fits the
+// same core version, game and options: for what the player must keep, save the battery RAM too
+[global, bind = typed_gml]
+function libretro_state_save(core : int32, [type_hint = buffer] buffer : gmval, offset : int32) : int32;
+
+[global, bind = typed_gml]
+function libretro_state_load(core : int32, [type_hint = buffer] buffer : gmval, offset : int32, size : int32) : int32;
+
+// Bytes of a LibretroMemory (0: the game or the core has none)
+[global, bind = typed_gml]
+function libretro_memory_size(core : int32, memory : int32) : int32;
+
+// Copies memory out to a buffer / in from a buffer. address: where in that memory. Returns the bytes or a LibretroError
+[global, bind = typed_gml]
+function libretro_memory_read(core : int32, memory : int32, address : int32, size : int32,
+    [type_hint = buffer] buffer : gmval, offset : int32) : int32;
+
+[global, bind = typed_gml]
+function libretro_memory_write(core : int32, memory : int32, address : int32, size : int32,
+    [type_hint = buffer] buffer : gmval, offset : int32) : int32;
+
+// One byte (0-255) of a memory, or a LibretroError: to read a score or the lives while the game runs
+[global, bind = typed_gml]
+function libretro_memory_peek(core : int32, memory : int32, address : int32) : int32;
+
+[global, bind = typed_gml]
+function libretro_memory_poke(core : int32, memory : int32, address : int32, value : int32) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Cheats and discs
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Sets cheat number index (0, 1, 2...) to a code in the core's own format (Game Genie...)
+[global, bind = typed_gml]
+function libretro_cheat_set(core : int32, index : int32, enabled : bool, code : string) : int32;
+
+[global, bind = typed_gml]
+function libretro_cheat_reset(core : int32) : int32;
+
+// Discs of a multi-disc game (NotSupported when the core has no disc drive)
+[global, bind = typed_gml]
+function libretro_disc_count(core : int32) : int32;
+
+// The disc in the drive (0 = the first; the count = none)
+[global, bind = typed_gml]
+function libretro_disc_get_index(core : int32) : int32;
+
+// Opens the drive, changes the disc and closes it
+[global, bind = typed_gml]
+function libretro_disc_set_index(core : int32, index : int32) : int32;
+
+[global, bind = typed_gml]
+function libretro_disc_get_label(core : int32, index : int32) : string;
+
+// Adds a disc image file to the list. Returns its index or a LibretroError
+[global, bind = typed_gml]
+function libretro_disc_add(core : int32, path : string) : int32;

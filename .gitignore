@@ -1,0 +1,16 @@
+# build trees
+**/source/out/
+**/source/build/
+output/
+# binaries built by CMake into the extension folder
+source/GMLibretro_gml/extensions/GMLibretro/*.pdb
+source/GMLibretro_gml/extensions/GMLibretro/*.lib
+source/GMLibretro_gml/extensions/GMLibretro/*.exp
+.DS_Store
+_work/
+# demo cores and their sources: built by tools/ (see cores/README.md)
+cores/sameboy/SameBoy/
+cores/**/build*/
+source/GMLibretro_gml/datafiles/cores/*
+!source/GMLibretro_gml/datafiles/cores/README.txt
+source/GMLibretro_gml/extensions/GMLibretroDemoCores/AndroidSource/libs/
