@@ -152,6 +152,11 @@ Every script has its usage at the top.
 After a change to `spec.gmidl`, run extgen, then `tools/mac/pull_generated.sh` (it also puts back the *final*
 function that extgen empties). `tools/gen_demo_yy.py` writes the demo's resource files.
 
+## Support
+
+GMLibretro is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
+
 ## Licence
 
 GMLibretro: free to use, also in games you sell. Your game's credits must say "Uses GMLibretro by Kaguva Games". See [LICENSE](LICENSE).
