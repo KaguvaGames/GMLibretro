@@ -20,19 +20,19 @@ sound coming from where it stands. Every function starts with `libretro_`.
 **GMLibretro contains no emulator, game or BIOS.** Each core has its own licence, and some of the best known can't be used
 in a commercial game: read [Cores and their licences](docs/CORES_AND_LICENCES.md) first.
 
-## Status (2026-12-11)
+## Status (2026-12-22)
 
 | Platform | Built | Verified |
 |---|---|---|
 | Windows x64 | yes (MSVC 2022, no warnings) | demo autotest **PASS**, 118 checks, runtime 2024.14.4.268; screenshots looked at |
 | macOS (x86_64 + arm64) | yes (no warnings) | demo autotest **PASS**, 118 checks, Mac mini (arm64); screenshots looked at |
-| Android (arm64-v8a, armeabi-v7a, x86_64) | yes (NDK r27c, no warnings, 16 KB pages) | demo autotest **PASS**, 118 checks, 60 fps, Android 15 arm64 emulator; screenshots looked at. Not run on a real phone, nor on the other two CPU types |
+| Android (arm64-v8a, armeabi-v7a, x86_64) | yes (NDK r27c, no warnings, 16 KB pages) | demo autotest **PASS**, 118 checks: Pixel 9 (Android 17, real phone, silent) and the Android 15 arm64 emulator (60 fps, screenshots looked at). armeabi-v7a and x86_64 not run |
 | iOS (device arm64, simulator arm64 + x86_64) | yes (xcframework; the demo cores as embedded frameworks, minimum iOS 15) | demo autotest **PASS**, 114 checks, iPhone 13 (iOS 27.2) |
 | Linux x64 | yes (clang 14 on Ubuntu 22.04, no warnings) | demo autotest **PASS**, 117 checks, Ubuntu 24.04 in a virtual machine; screenshots looked at. Sound timing not judged: the machine has no GPU and draws 1-16 fps |
 | HTML5 | not supported ([why](docs/PLATFORMS.md#html5)) | |
 
-Not verified by a person yet: how it sounds (the checks count and compare samples), playing with a real gamepad, and
-cores other than the test core and SameBoy.
+Never tried: how it sounds to a person (the checks count and compare samples, and the phone runs play at volume 0), playing
+with a real gamepad, cores other than the test core and SameBoy, and Android's 32-bit ARM and x86_64 libraries.
 
 ## Quick start
 
@@ -87,7 +87,7 @@ On a machine in a 3D world, put the surface on a model:
 - **Time.** `libretro_update(core, seconds)` runs as many frames as the machine would have, at any game speed. Pictures of
   a 60 Hz machine on a 60 Hz screen are sometimes shown twice, as their clocks differ a little.
   `libretro_run(core, n)` runs exactly n frames, for tests and fast-forwarding.
-- **Cost.** A Game Boy frame took 0.9 ms on the Mac mini and in its Android emulator and 2.1 ms on the Windows PC, on the game's thread. Pause machines that
+- **Cost.** A Game Boy frame took 0.8 ms on a Pixel 9, 0.9 ms on the Mac mini and in its Android emulator, and 2.1 ms on the Windows PC, on the game's thread. Pause machines that
   nobody sees: don't call `libretro_update`.
 - **Sound.** *Speaker* mode (the default) answers fastest and keeps 64 ms ready; it adapts its speed by up to 0.5 % to
   stay steady, and keeps more ready for a while after a hitch. `libretro_audio_set_position` sets volume and pan for a

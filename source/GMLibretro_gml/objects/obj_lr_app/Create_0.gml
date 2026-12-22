@@ -40,6 +40,13 @@ autotest_failed = 0;
 autotest_passed = 0;
 autotest_late = 10;
 global.lr_autotest = autotest;
+// Phones are people's own: the autotest plays every sound at volume 0 there (the cores still make it, and the mixers
+// still use it up, so the sound checks keep their meaning)
+if (autotest && (os_type == os_android || os_type == os_ios))
+{
+    libretro_audio_set_master_volume(0);
+    audio_master_gain(0);
+}
 
 /// Appends a line to <save folder>/gmlibretro_autotest_log.txt (show_debug_message does not reach -debugoutput)
 global.lr_autotest_log = function(_line)
