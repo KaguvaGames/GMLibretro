@@ -20,6 +20,19 @@ sound coming from where it stands. Every function starts with `libretro_`.
 **GMLibretro contains no emulator, game or BIOS.** Each core has its own licence, and some of the best known can't be used
 in a commercial game: read [Cores and their licences](docs/CORES_AND_LICENCES.md) first.
 
+## When to use it
+
+**A good choice for:**
+
+- An arcade machine or console inside your game world that plays a real retro game, with sound and saves.
+- Reading or changing the retro game's memory, such as its score or lives, from GML.
+
+**Better with something else:**
+
+- Your own retro mini-game: make it in GameMaker, with no emulator licence to check and web support too.
+- Games you sell: some well-known cores can't be used commercially, so check the licence of each core and game first.
+- Web games, or consoles that need the graphics card to emulate: neither is supported.
+
 ## Status (2026-12-22)
 
 | Platform | Built | Verified |
@@ -119,7 +132,7 @@ microphone, camera, sensors and MIDI. Cores are told so, and most do without.
   and the test core. Walk up to one (WASD), press E and play on its tube; Esc leaves.
 - **Player:** one machine and everything at hand: speed, reset, states, sound mode, options. *Open...* takes any core and
   game from your computer.
-- **Self-test:** the 110 checks of `scr_lr_demo_checks`.
+- **Self-test:** the 118 checks of `scr_lr_demo_checks`.
 
 Both games are free homebrew, with credits in the menu and in `licences.txt`.
 
