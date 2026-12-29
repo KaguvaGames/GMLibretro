@@ -1,5 +1,7 @@
 # The demo's cores
 
+Built copies are in the repository, so the demo runs straight after the download. This folder is for building them again.
+
 | Folder | What | Licence |
 |---|---|---|
 | `testcore/` | GMLibretro's test core: no emulator, everything it makes follows a formula | MIT |

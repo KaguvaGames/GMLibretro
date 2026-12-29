@@ -1,7 +1,7 @@
-The demo's libretro cores for Windows, macOS and Linux go here. They are built, not kept in the repository:
+The demo's libretro cores for Windows, macOS and Linux:
 
-    testcore_libretro.dll / .dylib / .so
-    sameboy_libretro.dll / .dylib / .so
+    testcore_libretro.dll / .dylib / .so     GMLibretro's test core (MIT)
+    sameboy_libretro.dll / .dylib / .so      SameBoy, Game Boy and Game Boy Color (Expat / MIT, THIRD_PARTY_NOTICES.md)
 
-Windows: tools/windows/build.ps1     macOS: tools/mac/build_cores.sh
-(first: cores/sameboy/get_sources.sh). Android's cores go to the extension GMLibretroDemoCores.
+To build them again: cores/sameboy/get_sources.sh first, then tools/windows/build.ps1, tools/mac/build_cores.sh or
+tools/linux/build.sh. Android's and iOS' are in the extension GMLibretroDemoCores.
