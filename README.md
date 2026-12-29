@@ -167,10 +167,10 @@ function that extgen empties). `tools/gen_demo_yy.py` writes the demo's resource
 
 ## Support
 
-GMLibretro is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+GMLibretro is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva
 on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
 
 ## Licence
 
-GMLibretro: free to use, also in games you sell. Your game's credits must say "Uses GMLibretro by Kaguva Games". See [LICENSE](LICENSE).
+GMLibretro: free to use, also in games you sell. Your game's credits must say "Uses GMLibretro by Kaguva". See [LICENSE](LICENSE).
 What it uses, and what the demo contains: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
