@@ -10,4 +10,7 @@ source/GMLibretro_gml/extensions/GMLibretro/*.exp
 _work/
 # SameBoy's sources: cores/sameboy/get_sources.sh
 cores/sameboy/SameBoy/
+cores/tic80/TIC-80/
+tools/arcade_bots/bot_*.json
+tools/arcade_bots/seek_*.tic
 cores/**/build*/

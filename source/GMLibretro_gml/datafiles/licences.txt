@@ -9,6 +9,26 @@ Tobu Tobu Girl (games/tobu.gb)
   Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/). Unchanged.
   https://tangramgames.dk/tobutobugirl
 
+Tobu Tobu Girl Deluxe (games/tobudx.gb)
+  By Tangram Games, music by potato-tan. Code: MIT License, Copyright (c) 2017 Tangram Games. Images, text, sound and music:
+  Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/). Unchanged.
+  https://github.com/SimonLarsen/tobutobugirl-dx
+
+TIC-80 (the core cores/tic80_libretro, Windows and macOS)
+  Copyright (c) 2017 Vadim Grigoruk. MIT License. https://github.com/nesbox/TIC-80
+  Parts of it have other licences, one the LGPL: cores/tic80_licences.txt
+
+8 Bit Panda (games/panda.tic)
+  Copyright (c) 2017 Bruno Oliveira. Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+  Changed: the author's code was put into the cartridge. https://github.com/btco/panda
+
+Nibiruman:2080 (games/nibiruman.tic)
+  Copyright (c) 2020 tasogare66. MIT License. Unchanged. https://github.com/tasogare66/nibiruman
+  Contains Vec2, Copyright (c) 2015 topameng, New BSD License.
+
+Paint Duel, Night Train (games/paint_duel.tic, games/night_train.tic)
+  Made for this demo by Kaguva. MIT License.
+
 Libbet and the Magic Floor 0.08 (games/libbet.gb)
   Copyright 2002, 2012 Martin Korth, 2018, 2024 Damian Yerrick. zlib License.
   https://github.com/pinobatch/libbet

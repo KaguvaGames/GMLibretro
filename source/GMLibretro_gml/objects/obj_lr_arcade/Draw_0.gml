@@ -1,46 +1,55 @@
-// the machines' pictures (a copy only when a machine has drawn a new one) and signs
-for (var _i = 0; _i < array_length(machines); _i++)
+var _s = A.stage, _i;
+_s.paper = lr_arcade_paper(_s.paper, A.machines);
+if (array_length(show_list) == 0)
 {
-    var _m = machines[_i];
-    if (_m.core > 0) _m.picture = libretro_video_update_surface(_m.core, _m.picture);
-    _m.sign_surface = lr_draw_sign(_m.sign_surface, _m.game);
+    for (_i = 0; _i < ready; _i++) A.machines[_i].look(1 / 60);
+    var _k = min(1, (light ? 720 : 1280) / max(1, window_get_width()));
+    _s.blur = 0; _s.smoke = !light; _s.mirror = !light;
+    picture = _s.draw(max(64, window_get_width() * _k), max(36, window_get_height() * _k), 1);
+    exit;
 }
 
-var _old_view = matrix_get(matrix_view), _old_proj = matrix_get(matrix_projection);
-draw_clear(c_black);
-// A camera and not matrix_set: with matrix_set the picture is upside down on either Direct3D or OpenGL (macOS,
-// Android...). The negative angle goes with "up" = -z: without it the room hangs from the ceiling
-camera_set_view_mat(camera3d, matrix_build_lookat(cam[0], cam[1], cam[2], cam[3], cam[4], cam[5], 0, 0, -1));
-camera_set_proj_mat(camera3d, matrix_build_projection_perspective_fov(-58, display_get_gui_width() / display_get_gui_height(), 0.05, 50));
-camera_apply(camera3d);
-gpu_set_ztestenable(true);
-gpu_set_zwriteenable(true);
-gpu_set_cullmode(cull_noculling);
-gpu_set_fog(true, make_colour_rgb(10, 8, 18), 3.5, 12);
-vertex_submit(room_model, pr_trianglelist, -1);
-for (var _i = 0; _i < array_length(machines); _i++)
+// ---- a film: every picture is 1/60 s after the last, however long it takes -------------------------------------------------
+var _dt = 1 / 60, _save = false, _name = "";
+if (!surface_exists(A.machines[0].picture)) for (_i = 0; _i < 8; _i++) A.machines[_i].look(1);
+do
 {
-    var _m = machines[_i];
-    matrix_set(matrix_world, matrix_build(_m.x, _m.y, 0, 0, 0, 0, 1, 1, 1));
-    vertex_submit(_m.body, pr_trianglelist, -1);
+    A.shot_time += _dt;
+    _s.time += _dt;
+    for (_i = 0; _i < 8; _i++) { A.machines[_i].play(_dt); A.machines[_i].controls(_dt); A.machines[_i].look(_dt); }
+    lr_arcade_door(A, _dt);
+    A.prize.step(_dt);
+    A.shot.step(A, A.shot_time, _dt);
+    lr_show_sound(A);
+    show_frame++;
+    if (array_length(stills) > 0) { _save = A.shot_time >= stills[0][1]; _name = $"still_{show_list[0]}_{round(stills[0][1] * 10)}"; }
+    else { _save = (show_frame mod show_every == 0); _name = $"{show_list[0]}/{string_replace_all(string_format(show_frame div show_every, 5, 0), " ", "0")}"; }
 }
-gpu_set_fog(false, c_black, 0, 1);
-gpu_set_texfilter(true);
-for (var _i = 0; _i < array_length(machines); _i++)
+until (_save || A.shot_time > 30);
+picture = _s.draw(show_wide, show_high, show_big);
+if (A.living != undefined)
 {
-    var _m = machines[_i];
-    matrix_set(matrix_world, matrix_build(_m.x, _m.y, 0, 0, 0, 0, 1, 1, 1));
-    vertex_submit(sign_model, pr_trianglelist, surface_get_texture(_m.sign_surface));
-    if (!surface_exists(_m.picture)) continue;
-    shader_set(shd_lr_crt);
-    shader_set_uniform_f(shader_get_uniform(shd_lr_crt, "u_size"), surface_get_width(_m.picture), surface_get_height(_m.picture));
-    shader_set_uniform_f(shader_get_uniform(shd_lr_crt, "u_lines"), clamp(1.6 - point_distance(cam[0], cam[1], _m.x, _m.y), 0, 1));
-    vertex_submit(screen_model, pr_trianglelist, surface_get_texture(_m.picture));
-    shader_reset();
+    var _l = A.living;
+    _l.time = _s.time;
+    _l.paper = _s.paper;
+    _l.screen.light = [0.42, 0.34, 0.62];
+    _l.tube.show.picture = picture;
+    picture = _l.draw(show_wide, show_high, show_big);
 }
-gpu_set_texfilter(false);
-matrix_set(matrix_world, matrix_build_identity());
-gpu_set_ztestenable(false);
-gpu_set_zwriteenable(false);
-matrix_set(matrix_view, _old_view);
-matrix_set(matrix_projection, _old_proj);
+surface_save(picture, $"gmlibretro_show/{_name}.png");
+if (array_length(stills) > 0)
+{
+    var _last = stills[0][0];
+    array_shift(stills);
+    if (array_length(stills) == 0) { game_end(); exit; }
+    if (stills[0][0] != _last) { show_list = [stills[0][0]]; lr_show_begin(A, show_list[0]); }
+}
+else if (A.shot_time >= A.shot.long)
+{
+    A.shot_name = show_list[0];
+    array_shift(show_list); show_frame = 0;
+    lr_note($"done {_name}");
+    lr_show_sound(A, $"gmlibretro_show/{A.shot_name}.wav");
+    if (array_length(show_list) == 0) { game_end(); exit; }
+    lr_show_begin(A, show_list[0]);
+}

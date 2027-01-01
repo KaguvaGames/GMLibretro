@@ -1,3 +1,4 @@
+if (global.lr_show != "") exit;
 // Footer: version, the last error; and what a core wants to tell the player
 var _w = display_get_gui_width(), _h = display_get_gui_height();
 draw_set_colour(c_black);

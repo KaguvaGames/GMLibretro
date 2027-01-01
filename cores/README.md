@@ -6,6 +6,7 @@ Built copies are in the repository, so the demo runs straight after the download
 |---|---|---|
 | `testcore/` | GMLibretro's test core: no emulator, everything it makes follows a formula | MIT |
 | `sameboy/` | builds [SameBoy](https://github.com/libretro/SameBoy) (Game Boy, Game Boy Color) without its makefile | SameBoy: Expat (MIT) |
+| `tic80/` | builds [TIC-80](https://github.com/nesbox/TIC-80) for Windows and macOS, and holds the demo's own small games for it ([more](tic80/README.md)) | MIT, one part LGPL 2.1 or later |
 
 ```bash
 bash cores/sameboy/get_sources.sh          # downloads SameBoy at the tested commit (not kept in this repository)

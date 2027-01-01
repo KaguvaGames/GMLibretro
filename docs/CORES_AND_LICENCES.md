@@ -119,6 +119,11 @@ player can put their own.
 |---|---|---|
 | SameBoy 0.15.4 (libretro's fork, commit aa158a8) and its start-up programs | Lior Halphon | Expat (MIT) |
 | Tobu Tobu Girl (`tobu.gb`) | Tangram Games | code MIT, art, text, sound and music CC BY 4.0 |
+| Tobu Tobu Girl Deluxe (`tobudx.gb`) | Tangram Games, music by potato-tan | code MIT, art, text, sound and music CC BY 4.0 |
+| TIC-80 (commit 3f80fb39, with `cores/tic80/changes.patch`), Windows and macOS | Vadim Grigoruk | MIT; its blip_buf: LGPL 2.1 or later |
+| 8 Bit Panda (`panda.tic`) | Bruno Oliveira | Apache 2.0 |
+| Nibiruman:2080 (`nibiruman.tic`) | tasogare66 | MIT; its Vec2: New BSD |
+| Paint Duel, Night Train (`paint_duel.tic`, `night_train.tic`) | made for the demo, Kaguva | MIT |
 | Libbet and the Magic Floor 0.08 (`libbet.gb`) | Damian Yerrick, Martin Korth | zlib |
 | Test core and `test.gmt` | part of GMLibretro | MIT |
 

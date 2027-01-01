@@ -1,7 +1,7 @@
 {
   "$GMShader":"",
-  "%Name":"shd_lr_crt",
-  "name":"shd_lr_crt",
+  "%Name":"shd_lr_soften",
+  "name":"shd_lr_soften",
   "parent":{"name":"Shaders","path":"folders/Demo/Shaders.yy",},
   "resourceType":"GMShader",
   "resourceVersion":"2.0",

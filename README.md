@@ -4,7 +4,12 @@ Run [libretro](https://www.libretro.com) cores inside a GameMaker game: emulator
 libraries, the same ones RetroArch uses. An arcade cabinet in your world can play a real game, on its own screen, with its
 sound coming from where it stands. Every function starts with `libretro_`.
 
-![The demo's arcade](docs/images/arcade_room.png)
+[![The arcade of the demo: eight machines, each running a real game](docs/arcade.jpg)](docs/arcade.mp4)
+
+The film (30 s) is made of the demo itself: every screen in it is a game that runs at that moment. A program plays,
+and the pictures were drawn one by one and joined at the right speed. The games: 8 Bit Panda by Bruno Oliveira (Apache 2.0),
+Nibiruman:2080 by tasogare66 (MIT), Tobu Tobu Girl Deluxe by Tangram Games with music by potato-tan (CC BY 4.0), Paint Duel and
+Night Train by Kaguva (MIT).
 
 - Loads cores while the game runs (Windows, macOS, Linux, Android), up to 16 at once, also the same core several times,
   each with its own memory.
@@ -33,19 +38,22 @@ in a commercial game: read [Cores and their licences](docs/CORES_AND_LICENCES.md
 - Games you sell: some well-known cores can't be used commercially, so check the licence of each core and game first.
 - Web games, or consoles that need the graphics card to emulate: neither is supported.
 
-## Status (2026-12-22)
+## Status (2026-12-31)
 
 | Platform | Built | Verified |
 |---|---|---|
-| Windows x64 | yes (MSVC 2022, no warnings) | demo autotest **PASS**, 118 checks, runtime 2024.14.4.268; screenshots looked at |
-| macOS (x86_64 + arm64) | yes (no warnings) | demo autotest **PASS**, 118 checks, Mac mini (arm64); screenshots looked at |
+| Windows x64 | yes (MSVC 2022, no warnings) | demo autotest **PASS**, 126 checks (2026-12-31), runtime 2024.14.4.268; screenshots looked at. The Arcade page's steady sound was skipped: the PC draws it too slowly to judge |
+| macOS (x86_64 + arm64) | yes (no warnings) | demo autotest **PASS**, 127 checks (2026-12-31), Mac mini (arm64); screenshots looked at |
 | Android (arm64-v8a, armeabi-v7a, x86_64) | yes (NDK r27c, no warnings, 16 KB pages) | demo autotest **PASS**, 118 checks: Pixel 9 (Android 17, real phone, silent) and the Android 15 arm64 emulator (60 fps, screenshots looked at). armeabi-v7a and x86_64 not run |
 | iOS (device arm64, simulator arm64 + x86_64) | yes (xcframework; the demo cores as embedded frameworks, minimum iOS 15) | demo autotest **PASS**, 114 checks, iPhone 13 (iOS 27.2) |
 | Linux x64 | yes (clang 14 on Ubuntu 22.04, no warnings) | demo autotest **PASS**, 117 checks, Ubuntu 24.04 in a virtual machine; screenshots looked at. Sound timing not judged: the machine has no GPU and draws 1-16 fps |
 | HTML5 | not supported ([why](docs/PLATFORMS.md#html5)) | |
 
+Android, iOS and Linux were tested on 2026-12-22, before the demo got its 3D arcade, the Rooms page and the TIC-80 games; the library is
+the same since. Not run there with the new pages.
+
 Never tried: how it sounds to a person (the checks count and compare samples, and the phone runs play at volume 0), playing
-with a real gamepad, cores other than the test core and SameBoy, and Android's 32-bit ARM and x86_64 libraries.
+with a real gamepad, cores other than the test core, SameBoy and TIC-80, and Android's 32-bit ARM and x86_64 libraries.
 
 ## Quick start
 
@@ -104,16 +112,18 @@ On a machine in a 3D world, put the surface on a model:
   nobody sees: don't call `libretro_update`.
 - **Sound.** *Speaker* mode (the default) answers fastest and keeps 64 ms ready; it adapts its speed by up to 0.5 % to
   stay steady, and keeps more ready for a while after a hitch. `libretro_audio_set_position` sets volume and pan for a
-  machine in a 2D world. `LibretroAudioQueue` plays through GameMaker instead, about 80 ms later.
+  machine in your world. `LibretroAudioQueue` plays through GameMaker instead, about 80 ms later.
 - **The save area on Android.** Android's runner doesn't tell extensions where it is. The script `GMLibretro_Tools` passes
   `game_save_id` to `libretro_set_save_area` when the game starts. If you leave that script out, call it yourself first:
   otherwise files in the save area aren't found, and the cores' own saves go to the cache, which Android may empty.
 - **Save states** only fit the same core version, game and options. For what players must keep, save the battery RAM.
+- **Rewinding.** Keep a save state of each frame (`libretro_state_save_new`) and load them backwards. SameBoy's are small enough
+  for minutes of play: see `history` in `obj_lr_arcade`.
 - **Vertical arcade games** say so with `LibretroVideoInfo.rotation`; `libretro_video_draw` turns them.
 - **Buffers** that an extension fills don't move GameMaker's used size: call `buffer_set_used_size` before `buffer_save`
   or `buffer_set_surface` (the helpers do it).
-- **3D and OpenGL.** With `matrix_set` the demo's room was upside down on one of Direct3D and OpenGL. `camera_apply` is right on
-  both: see `obj_lr_arcade`'s Draw event.
+- **3D and OpenGL.** With `matrix_set`, a picture drawn into a surface is upside down on one of Direct3D and OpenGL. `LrStage` in
+  `scr_lr_stage` turns the projection over where needed; `camera_apply` does it by itself.
 
 The full reference is in [spec.gmidl](source/GMLibretro_gml/extensions/GMLibretro/source/spec.gmidl), where every
 function has its comment, and in [docs/extgen_docs.js](docs/extgen_docs.js). The helpers are in
@@ -128,11 +138,40 @@ microphone, camera, sensors and MIDI. Cores are told so, and most do without.
 
 [source/GMLibretro_gml/GMLibretro.yyp](source/GMLibretro_gml/GMLibretro.yyp)
 
-- **Arcade:** a 3D room with three machines that all run at once: Tobu Tobu Girl and Libbet (the same Game Boy core twice)
-  and the test core. Walk up to one (WASD), press E and play on its tube; Esc leaves.
+![The Arcade page: walk to a machine and play it](docs/images/arcade_room.png)
+
+- **Arcade:** an arcade at night with eight machines that all run at once: five different games on two cores (SameBoy and
+  TIC-80), each machine with its own memory. Each screen lights the room with the colours of its game. The TIC-80 core is in the
+  demo for Windows and macOS only; elsewhere the eight machines play two Game Boy games.
+  - Walk with WASD, the arrows, a gamepad or a finger. Click or tap a machine, or press E next to it, to sit down and play;
+    Esc or *Leave* gets up. Until then a bot plays each machine ([tools/arcade_bots](tools/arcade_bots/README.md)).
+  - **L** or *Light picture* draws a smaller picture without haze and mirrors, for slow graphics cards. Measured at 1280 x 720:
+    on an Intel HD 630 about 57 fps instead of 20 to 24; a Mac mini draws the full picture at 50 to 57.
+  - While you play: **1** saves a state and **2** goes back to it; hold **R** to rewind, **C** for slow motion, **V** for fast
+    forward. The same buttons are on the screen, for a finger.
+  - **The old game opens a door.** The number over the door is how high the player has climbed in Tobu Tobu Girl, read from the
+    console's memory with `libretro_memory_peek`. At the top the door opens. Behind it another game's own picture is the floor,
+    and two balls roll where that game's players are. See `lr_arcade_door`.
+  - **A game's memory as blocks:** the table shows Paint Duel's board, read with `libretro_memory_read` in every step (`LrBlocks`).
+  - **A game as a prize:** collect the three coins, and the present in the row opens: a machine is inside (`LrPrize`).
+  - **K** shows rings on the floor, as wide and bright as each machine sounds where you stand (`libretro_audio_set_position`).
+  - Saving, loading and rewinding are for the Game Boy games: TIC-80's core has no save states of the running game.
+  - The start-up screen of the console is skipped: the machines run their first seconds before they are shown.
+  - On iPhone and iPad a core can be loaded once, so there two copies run and the other machines show their pictures.
+- **Rooms:** five more uses, each played by a bot until you press a button. Keys 1 to 5 change the room (`scr_lr_rooms`).
+  - *Handheld:* the game on a small console in somebody's hands.
+  - *TV and console:* a cartridge goes in, the core starts, its picture is on the TV.
+  - *Two players:* two people on a sofa, each with a gamepad (`libretro_input_set_joypad` with port 0 and 1).
+  - *Wall of screens:* twelve cores at once.
+  - *Picture as light:* nine lamps take their colours from the nine parts of the picture (`libretro_video_read`).
+
+  ![Four of the rooms](docs/images/rooms.jpg)
+
 - **Player:** one machine and everything at hand: speed, reset, states, sound mode, options. *Open...* takes any core and
   game from your computer.
-- **Self-test:** the 118 checks of `scr_lr_demo_checks`.
+- **Self-test:** the checks of `scr_lr_demo_checks`; the autotest adds those of the Arcade page.
+
+The Arcade page is new since the Android, iOS and Linux runs in the table above: it was only run on Windows and macOS.
 
 Both games are free homebrew, with credits in the menu and in `licences.txt`.
 

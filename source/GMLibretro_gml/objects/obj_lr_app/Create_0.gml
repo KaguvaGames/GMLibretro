@@ -32,17 +32,17 @@ else global.lr_last_message = "GMLibretro is not available on this platform";
 autotest = environment_get_variable("GMLIBRETRO_AUTOTEST") != "";
 for (var _i = 0; _i < parameter_count(); _i++) if (parameter_string(_i) == "-autotest") autotest = true;
 if (file_exists("gmlibretro_run_autotest.txt")) autotest = true; // an included file of test builds for phones (tools/windows/lr_android.ps1)
-autotest_rooms = [rm_lr_arcade, rm_lr_player, rm_lr_tests];
-autotest_frames = [960, 560, 60];
+autotest_rooms = [rm_lr_arcade, rm_lr_rooms, rm_lr_player, rm_lr_tests];
+autotest_frames = [960, 560, 560, 60];
 autotest_index = -1;
 autotest_timer = 30;
 autotest_failed = 0;
 autotest_passed = 0;
 autotest_late = 10;
 global.lr_autotest = autotest;
-// Phones are people's own: the autotest plays every sound at volume 0 there (the cores still make it, and the mixers
-// still use it up, so the sound checks keep their meaning)
-if (autotest && (os_type == os_android || os_type == os_ios))
+// The autotest plays every sound at volume 0 (the cores still make it, and the mixers still use it up, so the sound
+// checks keep their meaning), and films are made without a sound (theirs goes to a WAV file: lr_show_sound)
+if (autotest || environment_get_variable("GMLIBRETRO_SHOW") != "" || environment_get_variable("GMLIBRETRO_STILLS") != "")
 {
     libretro_audio_set_master_volume(0);
     audio_master_gain(0);
@@ -77,4 +77,19 @@ if (autotest)
         for (var _i = 0; _i < array_length(_res); _i++) global.lr_autotest_check(_res[_i].name, _res[_i].pass, _res[_i].detail);
     }
     else autotest_failed++;
+}
+global.lr_show = environment_get_variable("GMLIBRETRO_SHOW");   // a film or pictures of a page, for whoever makes them
+if (global.lr_show != "" || environment_get_variable("GMLIBRETRO_STILLS") != "") 
+{
+    global.lr_show += "!";
+    exception_unhandled_handler(function(_e)
+    {
+        var _f = file_text_open_write("gmlibretro_show/error.txt");
+        file_text_write_string(_f, _e.longMessage + "\n" + string(_e.stacktrace));
+        file_text_close(_f);
+        return 1;
+    });
+    var _first = (environment_get_variable("GMLIBRETRO_STILLS") != "") ? environment_get_variable("GMLIBRETRO_STILLS") : global.lr_show, _rooms = lr_rooms(), _to = rm_lr_arcade;
+    for (var _i = 0; _i < array_length(_rooms); _i++) if (string_pos(_rooms[_i].key, _first) == 1) _to = rm_lr_rooms;
+    room_goto(_to);
 }

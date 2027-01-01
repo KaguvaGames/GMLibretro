@@ -1,0 +1,45 @@
+--- a/vendor/lua/lmathlib.c
++++ b/vendor/lua/lmathlib.c
+@@ -23,6 +23,13 @@
+ #define PI	(l_mathop(3.141592653589793238462643383279502884))
+ 
+ 
++/* numbers of its own: the C library's are shared by the whole program, so a game's chance would depend on its neighbours */
++static unsigned int own_rand = 0x2545F491u;
++static int l_own_rand(void) { own_rand ^= own_rand << 13; own_rand ^= own_rand >> 17; own_rand ^= own_rand << 5; return (int)(own_rand & 0x7fffffffu); }
++#define l_rand() l_own_rand()
++#define l_srand(x) (own_rand = ((unsigned int)(x) * 2654435769u) | 1u)
++#define L_RANDMAX 2147483647
++
+ #if !defined(l_rand)		/* { */
+ #if defined(LUA_USE_POSIX)
+ #define l_rand()	random()
+@@ -396,6 +403,7 @@
+ ** Open math library
+ */
+ LUAMOD_API int luaopen_math (lua_State *L) {
++  own_rand = 0x2545F491u; /* a game that starts again has the same chances again */
+   luaL_newlib(L, mathlib);
+   lua_pushnumber(L, PI);
+   lua_setfield(L, -2, "pi");
+--- a/vendor/lua/lstate.c
++++ b/vendor/lua/lstate.c
+@@ -43,7 +43,7 @@
+ */
+ #if !defined(luai_makeseed)
+ #include <time.h>
+-#define luai_makeseed()		cast(unsigned int, time(NULL))
++#define luai_makeseed()		0x4B414755u
+ #endif
+ 
+ 
+--- a/src/system/libretro/tic80_libretro.c
++++ b/src/system/libretro/tic80_libretro.c
+@@ -411,6 +411,7 @@
+ RETRO_API void retro_set_audio_sample(retro_audio_sample_t cb)
+ {
+     audio_cb = cb;
++    (void)audio_cb;
+ }
+ 
+ /**

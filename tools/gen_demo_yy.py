@@ -3,7 +3,7 @@ import os, json, sys
 G = sys.argv[1]
 EV = {"Create_0": (0, 0), "Step_0": (3, 0), "Draw_0": (8, 0), "Draw_64": (8, 64), "Other_3": (7, 3), "CleanUp_0": (12, 0), "Other_74": (7, 74)}
 objs = {
- "obj_lr_app": True, "obj_lr_menu": False, "obj_lr_arcade": False, "obj_lr_player": False, "obj_lr_tests": False,
+ "obj_lr_app": True, "obj_lr_menu": False, "obj_lr_arcade": False, "obj_lr_rooms": False, "obj_lr_player": False, "obj_lr_tests": False,
 }
 for o, persistent in objs.items():
     d = os.path.join(G, "objects", o)
@@ -50,7 +50,7 @@ for o, persistent in objs.items():
     open(os.path.join(d, o + ".yy"), "w", newline="\n").write(txt)
 
 rooms = {
- "rm_lr_menu": ["obj_lr_app", "obj_lr_menu"], "rm_lr_arcade": ["obj_lr_arcade"], "rm_lr_player": ["obj_lr_player"],
+ "rm_lr_menu": ["obj_lr_app", "obj_lr_menu"], "rm_lr_arcade": ["obj_lr_arcade"], "rm_lr_rooms": ["obj_lr_rooms"], "rm_lr_player": ["obj_lr_player"],
  "rm_lr_tests": ["obj_lr_tests"],
 }
 view = '    {"hborder":32,"hport":720,"hspeed":-1,"hview":720,"inherit":false,"objectId":null,"vborder":32,"visible":false,"vspeed":-1,"wport":1280,"wview":1280,"xport":0,"xview":0,"yport":0,"yview":0,},'
@@ -112,7 +112,7 @@ for r, insts in rooms.items():
 }''' % (r, order, il, r, "\n".join([view] * 8))
     open(os.path.join(d, r + ".yy"), "w", newline="\n").write(txt)
 
-scripts = ["scr_lr_demo", "scr_lr_demo_checks"]
+scripts = ["scr_lr_demo", "scr_lr_demo_checks", "scr_lr_models", "scr_lr_stage", "scr_lr_arcade", "scr_lr_person", "scr_lr_places", "scr_lr_show", "scr_lr_rooms"]
 for s in scripts:
     open(os.path.join(G, "scripts", s, s + ".yy"), "w", newline="\n").write('''{
   "$GMScript":"v1",
@@ -132,12 +132,14 @@ res = [("ExtensionCore", "extensions/ExtensionCore/ExtensionCore.yy"), ("GMLibre
 res += [(o, "objects/%s/%s.yy" % (o, o)) for o in objs]
 res += [(r, "rooms/%s/%s.yy" % (r, r)) for r in rooms]
 res += [(s, "scripts/%s/%s.yy" % (s, s)) for s in scripts]
-res += [("shd_lr_crt", "shaders/shd_lr_crt/shd_lr_crt.yy")]
+res += [(s, "shaders/%s/%s.yy" % (s, s)) for s in ("shd_lr_solid", "shd_lr_floor", "shd_lr_glass", "shd_lr_haze", "shd_lr_soften", "shd_lr_smooth", "shd_lr_post")]   # made by gen_arcade_shaders.py
 # Included files: a core's library only goes to its own platform (bits: mac 2, ios 4, android 8, html5 32, windows 64, linux 128).
 # The libraries are build outputs (tools/*/build*), so they are listed here by name, not by what is in the folder.
 MASK = {".dll": 64, ".dylib": 2, ".so": 128}
 inc = [("datafiles/cores", "%s_libretro%s" % (c, e), MASK[e]) for c in ("sameboy", "testcore") for e in (".dll", ".dylib", ".so")]
-inc += [("datafiles/games", f, -1) for f in ("libbet.gb", "test.gmt", "tobu.gb")]
+inc += [("datafiles/cores", "tic80_libretro" + e, MASK[e]) for e in (".dll", ".dylib")]   # Windows and macOS so far (cores/tic80)
+inc += [("datafiles/cores", "tic80_licences.txt", 64 | 2)]
+inc += [("datafiles/games", f, -1) for f in ("bots.json", "libbet.gb", "licences.txt", "night_train.tic", "nibiruman.tic", "paint_duel.tic", "panda.tic", "test.gmt", "tobu.gb", "tobudx.gb")]
 inc += [("datafiles", "licences.txt", -1)]
 folders = [("ExtensionCore", "folders/ExtensionCore.yy"), ("GMLibretro", "folders/GMLibretro.yy"), ("Demo", "folders/Demo.yy"),
            ("Objects", "folders/Demo/Objects.yy"), ("Rooms", "folders/Demo/Rooms.yy"), ("Scripts", "folders/Demo/Scripts.yy"), ("Shaders", "folders/Demo/Shaders.yy")]
