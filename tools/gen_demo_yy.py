@@ -137,8 +137,8 @@ res += [(s, "shaders/%s/%s.yy" % (s, s)) for s in ("shd_lr_solid", "shd_lr_floor
 # The libraries are build outputs (tools/*/build*), so they are listed here by name, not by what is in the folder.
 MASK = {".dll": 64, ".dylib": 2, ".so": 128}
 inc = [("datafiles/cores", "%s_libretro%s" % (c, e), MASK[e]) for c in ("sameboy", "testcore") for e in (".dll", ".dylib", ".so")]
-inc += [("datafiles/cores", "tic80_libretro" + e, MASK[e]) for e in (".dll", ".dylib")]   # Windows and macOS so far (cores/tic80)
-inc += [("datafiles/cores", "tic80_licences.txt", 64 | 2)]
+inc += [("datafiles/cores", "tic80_libretro" + e, MASK[e]) for e in (".dll", ".dylib", ".so")]   # Windows, macOS and Linux so far (cores/tic80)
+inc += [("datafiles/cores", "tic80_licences.txt", 64 | 2 | 128)]
 inc += [("datafiles/games", f, -1) for f in ("bots.json", "libbet.gb", "licences.txt", "night_train.tic", "nibiruman.tic", "paint_duel.tic", "panda.tic", "test.gmt", "tobu.gb", "tobudx.gb")]
 inc += [("datafiles", "licences.txt", -1)]
 folders = [("ExtensionCore", "folders/ExtensionCore.yy"), ("GMLibretro", "folders/GMLibretro.yy"), ("Demo", "folders/Demo.yy"),

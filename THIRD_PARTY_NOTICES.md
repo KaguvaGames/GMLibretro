@@ -76,7 +76,7 @@ Copyright (c) 2017 Tangram Games.
 
 ### TIC-80, MIT, with parts under other licences
 
-The core `tic80_libretro` for Windows and macOS, built from https://github.com/nesbox/TIC-80 at commit 3f80fb39 with
+The core `tic80_libretro` for Windows, macOS and Linux, built from https://github.com/nesbox/TIC-80 at commit 3f80fb39 with
 [changes.patch](cores/tic80/changes.patch). All licence texts, also of Lua, LPeg, zlib, libpng and **blip_buf (LGPL 2.1 or later)**:
 [tic80_licences.txt](source/GMLibretro_gml/datafiles/cores/tic80_licences.txt), which is inside the demo too.
 

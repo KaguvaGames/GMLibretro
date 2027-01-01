@@ -1,11 +1,11 @@
 # The TIC-80 core and its games
 
 [TIC-80](https://github.com/nesbox/TIC-80) is a small made-up console with a wide picture (240 x 136). The demo has its core
-for **Windows x64 and macOS** so far; on the other platforms the arcade shows its Game Boy games.
+for **Windows x64, macOS and Linux x64** so far; on the other platforms the arcade shows its Game Boy games.
 
 ```bash
 bash cores/tic80/get_sources.sh     # TIC-80 at the tested commit, with changes.patch
-bash cores/tic80/build.sh           # on a Mac; LLVM_MINGW=<folder> also builds the Windows library
+bash cores/tic80/build.sh           # on a Mac; LLVM_MINGW=<folder> also builds the Windows library. On Linux: the Linux library
 ```
 
 `changes.patch` changes three things, all so that a bot's button presses always lead to the same game:

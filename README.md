@@ -46,11 +46,11 @@ in a commercial game: read [Cores and their licences](docs/CORES_AND_LICENCES.md
 | macOS (x86_64 + arm64) | yes (no warnings) | demo autotest **PASS**, 127 checks (2026-12-31), Mac mini (arm64); screenshots looked at |
 | Android (arm64-v8a, armeabi-v7a, x86_64) | yes (NDK r27c, no warnings, 16 KB pages) | demo autotest **PASS**, 118 checks: Pixel 9 (Android 17, real phone, silent) and the Android 15 arm64 emulator (60 fps, screenshots looked at). armeabi-v7a and x86_64 not run |
 | iOS (device arm64, simulator arm64 + x86_64) | yes (xcframework; the demo cores as embedded frameworks, minimum iOS 15) | demo autotest **PASS**, 114 checks, iPhone 13 (iOS 27.2) |
-| Linux x64 | yes (clang 14 on Ubuntu 22.04, no warnings) | demo autotest **PASS**, 117 checks, Ubuntu 24.04 in a virtual machine; screenshots looked at. Sound timing not judged: the machine has no GPU and draws 1-16 fps |
+| Linux x64 | yes (clang 14 on Ubuntu 22.04, no warnings) | demo autotest **PASS**, 126 checks (2026-12-31), Ubuntu 24.04 in a virtual machine; screenshots looked at. Sound timing not judged: the machine has no GPU and draws 1-16 fps |
 | HTML5 | not supported ([why](docs/PLATFORMS.md#html5)) | |
 
-Android, iOS and Linux were tested on 2026-12-22, before the demo got its 3D arcade, the Rooms page and the TIC-80 games; the library is
-the same since. Not run there with the new pages.
+Android and iOS were tested on 2026-12-22, before the demo got its 3D arcade, the Rooms page and the TIC-80 games; the library is
+the same since. Not run there with the new pages. What they show there (the arcade without the TIC-80 core) was run on Linux: 125 checks.
 
 Never tried: how it sounds to a person (the checks count and compare samples, and the phone runs play at volume 0), playing
 with a real gamepad, cores other than the test core, SameBoy and TIC-80, and Android's 32-bit ARM and x86_64 libraries.
@@ -142,7 +142,7 @@ microphone, camera, sensors and MIDI. Cores are told so, and most do without.
 
 - **Arcade:** an arcade at night with eight machines that all run at once: five different games on two cores (SameBoy and
   TIC-80), each machine with its own memory. Each screen lights the room with the colours of its game. The TIC-80 core is in the
-  demo for Windows and macOS only; elsewhere the eight machines play two Game Boy games.
+  demo for Windows, macOS and Linux; elsewhere the eight machines play two Game Boy games.
   - Walk with WASD, the arrows, a gamepad or a finger. Click or tap a machine, or press E next to it, to sit down and play;
     Esc or *Leave* gets up. Until then a bot plays each machine ([tools/arcade_bots](tools/arcade_bots/README.md)).
   - **L** or *Light picture* draws a smaller picture without haze and mirrors, for slow graphics cards. Measured at 1280 x 720:
@@ -171,7 +171,7 @@ microphone, camera, sensors and MIDI. Cores are told so, and most do without.
   game from your computer.
 - **Self-test:** the checks of `scr_lr_demo_checks`; the autotest adds those of the Arcade page.
 
-The Arcade page is new since the Android, iOS and Linux runs in the table above: it was only run on Windows and macOS.
+The Arcade page is new since the Android and iOS runs in the table above: it was only run on Windows, macOS and Linux.
 
 Both games are free homebrew, with credits in the menu and in `licences.txt`.
 

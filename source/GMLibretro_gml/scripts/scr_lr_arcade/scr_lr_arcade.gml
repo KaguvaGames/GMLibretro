@@ -42,17 +42,18 @@ function lr_arcade_machines(kind = "") {
 function lr_arcade_machines_old(kind = "") {
     static start = 1 << LibretroJoypad.Start, a = 1 << LibretroJoypad.A;
     static tobu = "games/tobu.gb", libbet = "games/libbet.gb";
+    static libbet_score = function(core) { return [libretro_memory_peek(core, LibretroMemory.SystemRam, LR_LIBBET_SCORE), max(1, libretro_memory_peek(core, LibretroMemory.SystemRam, LR_LIBBET_TILES))]; };
     var tobu_boot = [], i;
     for (i = 0; i < 34; i++) array_push(tobu_boot, [30, 0], [4, (i mod 4 == 3) ? start : ((i mod 4 == 1 && i > 8) ? a : 0)]);
     var list = [
         { title: "TOBU TOBU GIRL", core: "sameboy", bot: "tobu", file: tobu, boot: tobu_boot, shape: 0, body: #c01848, trim: #ffb020, second: #ff5a78, light: 2.4, art: "clouds", tint: [ #101c50, #e06048, #fff0c0] },
-        { title: "LIBBET", core: "sameboy", bot: "libbet", file: libbet, boot: [], shape: 1, body: #1848b8, trim: #40e8ff, second: #7a50ff, light: 2.2, art: "tiles", tint: undefined },
+        { title: "LIBBET", core: "sameboy", bot: "libbet", score: libbet_score, file: libbet, boot: [], shape: 1, body: #1848b8, trim: #40e8ff, second: #7a50ff, light: 2.2, art: "tiles", tint: undefined },
         { title: "TOBU TOBU GIRL", core: "sameboy", bot: "tobu", file: tobu, boot: tobu_boot, shape: 0, body: #147050, trim: #b0ff50, second: #20c890, light: 2.2, art: "suns", tint: [ #083028, #30a050, #ecffa0] },
-        { title: "LIBBET", core: "sameboy", bot: "libbet", file: libbet, boot: [], shape: 0, body: #6a20a8, trim: #ff60e0, second: #ff9030, light: 2.4, art: "waves", tint: undefined },
+        { title: "LIBBET", core: "sameboy", bot: "libbet", score: libbet_score, file: libbet, boot: [], shape: 0, body: #6a20a8, trim: #ff60e0, second: #ff9030, light: 2.4, art: "waves", tint: undefined },
         { title: "TOBU TOBU GIRL", core: "sameboy", bot: "tobu", file: tobu, boot: tobu_boot, shape: 1, body: #d8d8e4, trim: #ff4048, second: #3868ff, light: 2.0, art: "stripes", tint: [ #2a1050, #e84078, #ffe8a8] },
-        { title: "LIBBET", core: "sameboy", bot: "libbet", file: libbet, boot: [], shape: 0, body: #c85010, trim: #ffe050, second: #e01838, light: 2.4, art: "clouds", tint: undefined },
+        { title: "LIBBET", core: "sameboy", bot: "libbet", score: libbet_score, file: libbet, boot: [], shape: 0, body: #c85010, trim: #ffe050, second: #e01838, light: 2.4, art: "clouds", tint: undefined },
         { title: "TOBU TOBU GIRL", core: "sameboy", bot: "tobu", file: tobu, boot: tobu_boot, shape: 0, body: #102038, trim: #30ffd0, second: #2070d0, light: 2.4, art: "waves", tint: [ #06203c, #1c90b8, #d8fff0] },
-        { title: "LIBBET", core: "sameboy", bot: "libbet", file: libbet, boot: [], shape: 1, body: #a01060, trim: #ffd0f0, second: #ff7030, light: 2.0, art: "suns", tint: undefined },
+        { title: "LIBBET", core: "sameboy", bot: "libbet", score: libbet_score, file: libbet, boot: [], shape: 1, body: #a01060, trim: #ffd0f0, second: #ff7030, light: 2.0, art: "suns", tint: undefined },
     ];
     // eight times the same game, for the films about states and speed
     if (kind == "same") for (i = 0; i < 8; i++) { var c = list[(i & 1) ? i - 1 : i]; list[i].title = c.title; list[i].file = c.file; list[i].bot = c.bot; list[i].boot = c.boot; list[i].tint = [[ #101c50, #e06048, #fff0c0], [ #083028, #30a050, #ecffa0], [ #2a1050, #e84078, #ffe8a8], [ #06203c, #1c90b8, #d8fff0]][i mod 4]; }
@@ -572,6 +573,9 @@ function lr_arcade_make(kind = "") {
 
 /// The door asks the old game: how high has the girl climbed? That number lies in the console's own memory
 #macro LR_TOBU_CLIMB 0x233
+/// Libbet, where the demo has no TIC-80 core: the score of this floor, and the score that ends it
+#macro LR_LIBBET_SCORE 0x4ED
+#macro LR_LIBBET_TILES 0x4EC
 /// Paint Duel keeps this in its save area, four bytes each: tiles of 1, tiles of 2, seconds, state, x1, y1, x2, y2
 #macro LR_PAINT_PLACES 16
 /// Its floor, a byte for each tile: 240 for each row
